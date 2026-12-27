@@ -2,56 +2,123 @@
 //   node install.mjs           show what would change
 //   node install.mjs --write   do it (run again after an update)
 //   --dir <folder>             somewhere other than ~/.claude
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 
-const { values: opt } = parseArgs({ options: { write: { type: 'boolean' }, dir: { type: 'string' } } });
-const from = import.meta.dirname, to = opt.dir ?? process.env.CLAUDE_CONFIG_DIR ?? join(homedir(), '.claude');
-const files = {
+const { values: options } = parseArgs({ options: { write: { type: 'boolean' }, dir: { type: 'string' } } });
+const claudeFolder = options.dir ?? process.env.CLAUDE_CONFIG_DIR ?? join(homedir(), '.claude');
+
+const FILES = {
   'core/reviews.mjs': 'harness/reviews.mjs',
+  'core/find-requests.mjs': 'harness/find-requests.mjs',
   'core/rules.md': 'rules/harness.md',
   'skills/pre-pr/SKILL.md': 'skills/pre-pr/SKILL.md',
   'skills/edge-cases/SKILL.md': 'skills/edge-cases/SKILL.md',
 };
+const PROJECTS_FILE = 'harness/reviews.json';
+const INSTALLED_FILE = 'harness/installed.json'; // what this installer wrote last time, to spot your own edits
+const SETTINGS_FILE = 'settings.json';
+
+const installed = (name) => join(claudeFolder, name);
+const readInstalled = (name) => (existsSync(installed(name)) ? readFileSync(installed(name), 'utf8') : null);
 const hash = (text) => createHash('sha256').update(text).digest('hex');
-const read = (file) => (existsSync(file) ? readFileSync(file, 'utf8') : null);
-const fail = (why) => { console.error(`Nothing was changed. ${why}`); process.exit(1); };
 
-// What this installer wrote last time, so your own files and edits are never overwritten.
-const manifestFile = join(to, 'harness/installed.json');
-const manifest = JSON.parse(read(manifestFile) ?? '{}');
-const todo = [];
-for (const [source, target] of Object.entries(files)) {
-  const text = readFileSync(join(from, source), 'utf8'), now = read(join(to, target));
-  if (now !== null && now !== text && manifest[target] !== hash(now)) fail(`${join(to, target)} has other content. Move it or bring your edits into this repo first.`);
-  if (now !== text) todo.push([now === null ? 'add   ' : 'update', target, () => writeFileSync(join(to, target), text)]);
-  manifest[target] = hash(text);
-}
-if (read(join(to, 'harness/reviews.json')) === null) todo.push(['add   ', 'harness/reviews.json (empty: list your projects here)', () => writeFileSync(join(to, 'harness/reviews.json'), '{ "projects": [] }\n')]);
-
-const settingsFile = join(to, 'settings.json');
-let settings;
-try { settings = JSON.parse(read(settingsFile) ?? '{}'); } catch (e) { fail(`${settingsFile} isn't valid JSON: ${e.message}`); }
-const script = join(to, 'harness/reviews.mjs');
-const entry = { matcher: '^Bash$|^mcp__.*create_(pull|merge)_request', hooks: [{ type: 'command', command: 'node', args: [script, 'gate'], timeout: 20 }] };
-const hooks = ((settings.hooks ??= {}).PreToolUse ??= []);
-const mine = hooks.findIndex((h) => h.hooks?.some((x) => x.args?.[0] === script));
-if (JSON.stringify(hooks[mine]) !== JSON.stringify(entry)) {
-  if (mine < 0) hooks.push(entry); else hooks[mine] = entry;
-  todo.push(['update', 'settings.json (adds one PreToolUse hook, keeps the rest, saves a copy first)', () => {
-    if (existsSync(settingsFile)) copyFileSync(settingsFile, `${settingsFile}.before-harness-${Date.now()}`);
-    writeFileSync(settingsFile, `${JSON.stringify(settings, null, 2)}\n`);
-  }]);
+function writeInstalled(name, text) {
+  mkdirSync(dirname(installed(name)), { recursive: true });
+  writeFileSync(installed(name), text);
 }
 
-console.log(todo.length ? `In ${to}:\n${todo.map(([what, name]) => `  ${what} ${name}`).join('\n')}` : 'Already up to date.');
-if (todo.length && !opt.write) console.log('Nothing changed yet. Add --write to do this.');
-if (todo.length && opt.write) {
-  for (const target of [...Object.values(files), 'harness/x']) mkdirSync(dirname(join(to, target)), { recursive: true });
-  for (const [, , act] of todo) act();
-  writeFileSync(manifestFile, JSON.stringify(manifest, null, 2));
+// Each plan function returns the changes it wants, as { label, apply }, and changes nothing itself.
+// They throw when going on would lose something of yours.
+
+function planFiles() {
+  const lastHashes = JSON.parse(readInstalled(INSTALLED_FILE) ?? '{}');
+  const newHashes = {};
+  const changes = [];
+
+  for (const [source, target] of Object.entries(FILES)) {
+    const newText = readFileSync(join(import.meta.dirname, source), 'utf8');
+    const currentText = readInstalled(target);
+    newHashes[target] = hash(newText);
+    if (currentText === newText) continue;
+
+    const isYours = currentText !== null && hash(currentText) !== lastHashes[target];
+    if (isYours) {
+      throw new Error(`${installed(target)} has other content. Move it or bring your edits into this repo first.`);
+    }
+    const verb = currentText === null ? 'add   ' : 'update';
+    changes.push({ label: `${verb} ${target}`, apply: () => writeInstalled(target, newText) });
+  }
+
+  if (changes.length) {
+    const apply = () => writeInstalled(INSTALLED_FILE, JSON.stringify(newHashes, null, 2));
+    changes.push({ label: `update ${INSTALLED_FILE} (remembers what was installed)`, apply });
+  }
+  return changes;
+}
+
+function planProjectsFile() {
+  if (readInstalled(PROJECTS_FILE) !== null) return [];
+  const apply = () => writeInstalled(PROJECTS_FILE, '{ "projects": [] }\n');
+  return [{ label: `add    ${PROJECTS_FILE} (empty: list your projects here)`, apply }];
+}
+
+function planHook() {
+  const script = installed('harness/reviews.mjs');
+  const hook = {
+    matcher: '^Bash$|^mcp__.*create_(pull|merge)_request',
+    hooks: [{ type: 'command', command: 'node', args: [script, 'gate'], timeout: 20 }],
+  };
+
+  const settings = readSettings();
+  settings.hooks ??= {};
+  settings.hooks.PreToolUse ??= [];
+  const hooks = settings.hooks.PreToolUse;
+  const position = hooks.findIndex((entry) => entry.hooks?.some((each) => each.args?.[0] === script));
+
+  if (JSON.stringify(hooks[position]) === JSON.stringify(hook)) return [];
+  if (position === -1) hooks.push(hook);
+  else hooks[position] = hook;
+
+  const apply = () => {
+    const file = installed(SETTINGS_FILE);
+    if (existsSync(file)) copyFileSync(file, `${file}.before-harness-${Date.now()}`);
+    writeInstalled(SETTINGS_FILE, `${JSON.stringify(settings, null, 2)}\n`);
+  };
+  return [{ label: `update ${SETTINGS_FILE} (adds one PreToolUse hook, keeps the rest, saves a copy first)`, apply }];
+}
+
+function readSettings() {
+  try {
+    return JSON.parse(readInstalled(SETTINGS_FILE) ?? '{}');
+  } catch (error) {
+    throw new Error(`${installed(SETTINGS_FILE)} isn't valid JSON: ${error.message}`);
+  }
+}
+
+function main() {
+  const changes = [...planFiles(), ...planProjectsFile(), ...planHook()];
+  if (changes.length === 0) {
+    console.log('Already up to date.');
+    return;
+  }
+
+  console.log(`In ${claudeFolder}:`);
+  for (const { label } of changes) console.log(`  ${label}`);
+  if (!options.write) {
+    console.log('Nothing changed yet. Add --write to do this.');
+    return;
+  }
+  for (const { apply } of changes) apply();
   console.log('Done. Start a new Claude Code session to use it.');
+}
+
+try {
+  main();
+} catch (error) {
+  console.error(`Stopped: ${error.message}`);
+  process.exitCode = 1;
 }
