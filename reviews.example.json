@@ -1,0 +1,6 @@
+{
+  "projects": [
+    { "name": "my-app", "remote": "github.com/me/my-app", "reviews": ["code-review"] },
+    { "name": "work-app", "remote": "gitlab.com/my-company/work-app", "reviews": ["code-review", "my-team-review"] }
+  ]
+}
