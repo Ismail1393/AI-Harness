@@ -4,7 +4,7 @@
 
 ## Commands
 - Check everything: `<one command>`. Run it before you say you're done.
-- Run it locally: `<command>`, and what it needs, such as a database
+- Run it locally: `<command>`, what it needs, such as a test database, how to sign in, and where its logs go
 
 ## Where things are
 - <Only what isn't obvious from the folder names>

@@ -8,7 +8,7 @@ A small Claude Code setup in six layers. Layer 1 forces, the others guide. Only 
 | 2. Shared rules | How to work, in any project | `core/rules.md` |
 | 3. Project guide | What's special about one project | `templates/CLAUDE.md` |
 | 4. Area rules | Load only for certain files | `templates/.claude/rules/` |
-| 5. Skills | `/edge-cases` before coding, `/pre-pr` before a pull request | `skills/` |
+| 5. Skills | `/edge-cases` for the plan, `/check-work` to try it in the running app, `/pre-pr` before a pull request | `skills/` |
 | 6. Decisions and lessons | Why things are the way they are | `templates/docs/` |
 
 `evals/` measures whether it helps. You need Node 22 or newer.
@@ -27,13 +27,27 @@ It keeps your settings, saves a copy of them, and stops rather than replace a fi
 Then list your projects in `~/.claude/harness/reviews.json`. This file stays on your machine. `reviews.example.json` shows the format:
 
 - `remote` is the project's address as `git remote -v` shows it. Every worktree has the same one.
-- `reviews` are the names of the skills to run, as you would type them after `/`.
+- `reviews` are the names of the skills to run, as you would type them after `/`. Add `check-work` for a project Claude can run on your machine.
 
 Projects that aren't listed are never blocked. For a listed one, Claude can't open a pull or merge request until each review is recorded for the latest commit. Any code change needs new reviews.
 
-To remove it, delete `harness/`, `rules/harness.md`, `skills/pre-pr/` and `skills/edge-cases/` from `~/.claude`, and the hook that runs `harness/reviews.mjs` from `settings.json`.
+To remove it, delete `harness/`, `rules/harness.md`, `skills/pre-pr/`, `skills/edge-cases/` and `skills/check-work/` from `~/.claude`, and the hook that runs `harness/reviews.mjs` from `settings.json`.
 
 **What it doesn't stop:** requests you open yourself, ones opened from a script, and commits pushed after the request is open. Claude also records the reviews itself, so the check catches forgetting, not lying.
+
+### Make Claude plan first
+
+The shared rules ask for a plan before a change in behaviour. To enforce it, start the project's sessions in plan mode, where Claude's edit tools are blocked until you approve the plan. Add this to `.claude/settings.local.json` in the project's main folder, and make sure git ignores that file:
+
+```json
+{ "permissions": { "defaultMode": "plan" } }
+```
+
+On Mac and Linux, every worktree uses the main folder's copy.
+
+- Approving a plan ends plan mode. For the next task, start a new session or type `/plan`.
+- The desktop app prefers the mode you last picked for that folder. The VS Code extension ignores this file: set `claudeCode.initialPermissionMode` to `plan` there.
+- Shell commands can still change files during planning.
 
 ## Set up a project
 
