@@ -7,9 +7,17 @@ The usual miss is a case nobody mentioned. Find those cases before you write the
 
 1. Read the code you will change, what calls it, and where it runs: which app, job or queue, and that app's limits.
 2. Go through the questions below. Write down only cases that can really happen here, worst first.
-3. Show the list before you code. Each line has the case, what should happen, and how it's settled: a test, or one reason it needs none.
-4. If the right behaviour is a product decision, ask. Don't choose silently.
-5. Write the tests with the code. At the end, check the list against the final code and put it in the pull request under "Edge cases".
+3. Put the list in the plan, before you code. Each line has the case, what should happen, and how it's settled: a test, or one reason it needs none.
+4. If size, time or traffic is a real risk here, add one test with a clear limit (see below). Most changes don't need one.
+5. If the right behaviour is a product decision, ask. Don't choose silently.
+6. Write the tests with the code. At the end, check the list against the final code and put it in the pull request under "Edge cases".
+
+## Size and traffic tests
+
+- **Size:** one run as big as the largest customer's, for syncs, queues, imports and reports. For example: 10,000 records finish in under 10 minutes.
+- **Traffic:** many requests at once, for webhooks, public APIs and busy pages. For example: 200 requests a second for a minute, with no errors and 95% answered within a second.
+
+Ask for the real sizes and limits if the project doesn't say. Never run these against production. Use made-up data, and stand-ins for other companies' services. Keep slow ones out of the project's normal check.
 
 ## Questions
 

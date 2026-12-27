@@ -71,7 +71,9 @@ function installPackages(dir) {
 /** Puts the shared rules and skills, then the setup now in the repo, on top of the old commit. */
 function addHarness(dir) {
   cpSync(join(harness, 'core/rules.md'), join(dir, '.claude/rules/harness.md'));
-  cpSync(join(harness, 'skills/edge-cases'), join(dir, '.claude/skills/edge-cases'), { recursive: true });
+  for (const skill of ['edge-cases', 'check-work']) {
+    cpSync(join(harness, 'skills', skill), join(dir, '.claude/skills', skill), { recursive: true });
+  }
   for (const path of ['.claude/hooks', '.claude/settings.json', '.claude/rules', 'CLAUDE.md']) {
     copyIfPresent(join(repo, path), join(dir, path));
   }

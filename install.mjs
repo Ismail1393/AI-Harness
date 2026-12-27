@@ -17,6 +17,7 @@ const FILES = {
   'core/rules.md': 'rules/harness.md',
   'skills/pre-pr/SKILL.md': 'skills/pre-pr/SKILL.md',
   'skills/edge-cases/SKILL.md': 'skills/edge-cases/SKILL.md',
+  'skills/check-work/SKILL.md': 'skills/check-work/SKILL.md',
 };
 const PROJECTS_FILE = 'harness/reviews.json';
 const INSTALLED_FILE = 'harness/installed.json'; // what this installer wrote last time, to spot your own edits
