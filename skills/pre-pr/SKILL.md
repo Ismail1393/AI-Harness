@@ -8,8 +8,8 @@ The tool is `node "${CLAUDE_SKILL_DIR}/../../harness/reviews.mjs"`, called `revi
 1. Commit the work and run the project's check. Then run `reviews status`. It prints the commit and which reviews are still to run. If the project isn't listed, say so and do only step 2.
 2. Use the `edge-cases` skill on the branch's full diff against its target branch. Every case needs a test or a reason.
 3. Run every review marked TO RUN, each as the skill of that name, on that same diff. Run them all before fixing anything. Where a review takes instructions, also ask it: "What happens if one run passes its time limit, and what else goes down with it?"
-4. Record each review once it has finished, with the commit it looked at: `reviews record <commit> "<review>" "<what it found and what you did about it>"`.
-5. Check each finding against the code. Fix the real ones, with a test where one is possible. Say why the others are wrong or can wait.
+4. Record each review once it has finished, with the commit it looked at: `reviews record <commit> "<review>" "<what it found>"`.
+5. Check each finding against the code. Fix the real ones, with a test where one is possible. Say why the others are wrong or can wait. A serious finding is one that could break production, lose or expose data, or charge someone the wrong amount. If you don't fix one, for any reason, ask the user before you open the request, even if they already asked you to open it.
 6. If you changed code, run the check, commit, and go back to step 1. The new commit needs its own reviews. From the second round on, a review only needs to cover what changed since the last one and the code that depends on it. After three rounds, stop and show the user what is left.
 7. Open the request only if the user asked for it. Put the edge cases, the reviews and any finding you didn't fix in its description.
 
