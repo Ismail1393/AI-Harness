@@ -24,7 +24,12 @@ Start a `ticket-breaker`. Give it the ticket, the plan, the commit and the branc
 
 If the plan has a real risk with size, time, shared resources, money or customer data, start up to three at once. Give each its own questions from `edge-cases` and its own test file.
 
-They only add tests. Undo any other change they made. Then check each finding against the code, and send the real ones to the builder, together with the failing tests.
+At the same time, start these two on the same commit. They only read. Give them the ticket, the plan, the commit and the branch to compare with.
+
+- `ticket-test-gaps`: finds behaviour that no test covers.
+- `ticket-silent-failures`: finds errors that nobody would hear about. Skip it if the change can't fail in a new way, such as wording or styling.
+
+Breakers only add tests. Undo any other change they made. When all of them are back, check each finding against the code, merge the ones that overlap, and send the real ones to the builder, together with the failing tests.
 
 ## 4. Review
 
@@ -43,4 +48,4 @@ If a helper fails or finds that the plan is wrong, stop the others and go back t
 
 ## 5. Show the result
 
-Show what changed, each edge case with its proof, what the breaker and the reviewers found, what you did about it, and what nobody checked. Open the request only if the user asked for it.
+Show what changed, each edge case with its proof, what the helpers found, what you did about it, and what nobody checked. Open the request only if the user asked for it.

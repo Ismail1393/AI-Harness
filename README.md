@@ -57,6 +57,7 @@ On Mac and Linux, every worktree uses the main folder's copy.
 You approve the lead's plan
   → ticket-builder writes the code and tests
   → ticket-breaker tries to break it, with failing tests as proof
+    ticket-silent-failures looks for hidden errors, ticket-test-gaps for missing tests
   → ticket-reviewer runs each required review, one agent per review
   → the lead sends problems back, runs /check-work and shows you the proof
 ```
@@ -123,3 +124,7 @@ The last two use your Claude plan. Tune only against `tasks`, and run `--holdout
 ## Test this repo
 
 `node --test`
+
+## Credits
+
+`agents/ticket-silent-failures.md` and `agents/ticket-test-gaps.md` are adapted from Anthropic's [pr-review-toolkit](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/pr-review-toolkit), under the [Apache License 2.0](licenses/apache-2.0.txt).
