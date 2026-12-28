@@ -31,7 +31,7 @@ They only add tests. Undo any other change they made. Then check each finding ag
 Follow the `pre-pr` skill, with these differences:
 
 - Run each required review in its own `ticket-reviewer`, all at once, on the same commit.
-- Run `check-work` yourself, after the others, because it may need the user.
+- Run `check-work`, or any other review that starts the app, yourself and after the others, because it may need the user.
 - Record each review yourself, and only after you have read its full result.
 - Send the fixes to the builder.
 
