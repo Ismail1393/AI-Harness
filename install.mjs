@@ -22,6 +22,8 @@ const FILES = {
   'agents/ticket-builder.md': 'agents/ticket-builder.md',
   'agents/ticket-breaker.md': 'agents/ticket-breaker.md',
   'agents/ticket-reviewer.md': 'agents/ticket-reviewer.md',
+  'agents/ticket-silent-failures.md': 'agents/ticket-silent-failures.md',
+  'agents/ticket-test-gaps.md': 'agents/ticket-test-gaps.md',
 };
 const PROJECTS_FILE = 'harness/reviews.json';
 const INSTALLED_FILE = 'harness/installed.json'; // what this installer wrote last time, to spot your own edits
