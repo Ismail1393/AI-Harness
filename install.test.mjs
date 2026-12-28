@@ -63,8 +63,10 @@ test('stops on broken settings', () => {
   assert.equal(install('--write').status, 1);
   assert.deepEqual(readdirSync(dir), ['settings.json']);
 });
-test('installs every skill in the repo', () => {
+test('installs every skill and agent in the repo', () => {
   install('--write');
-  const inRepo = readdirSync(new URL('./skills', import.meta.url)).sort();
-  assert.deepEqual(readdirSync(join(dir, 'skills')).sort(), inRepo);
+  for (const folder of ['skills', 'agents']) {
+    const inRepo = readdirSync(new URL(`./${folder}`, import.meta.url)).sort();
+    assert.deepEqual(readdirSync(join(dir, folder)).sort(), inRepo);
+  }
 });

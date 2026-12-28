@@ -18,6 +18,10 @@ const FILES = {
   'skills/pre-pr/SKILL.md': 'skills/pre-pr/SKILL.md',
   'skills/edge-cases/SKILL.md': 'skills/edge-cases/SKILL.md',
   'skills/check-work/SKILL.md': 'skills/check-work/SKILL.md',
+  'skills/build-ticket/SKILL.md': 'skills/build-ticket/SKILL.md',
+  'agents/ticket-builder.md': 'agents/ticket-builder.md',
+  'agents/ticket-breaker.md': 'agents/ticket-breaker.md',
+  'agents/ticket-reviewer.md': 'agents/ticket-reviewer.md',
 };
 const PROJECTS_FILE = 'harness/reviews.json';
 const INSTALLED_FILE = 'harness/installed.json'; // what this installer wrote last time, to spot your own edits

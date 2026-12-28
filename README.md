@@ -8,7 +8,7 @@ A small Claude Code setup in six layers. Layer 1 forces, the others guide. Only 
 | 2. Shared rules | How to work, in any project | `core/rules.md` |
 | 3. Project guide | What's special about one project | `templates/CLAUDE.md` |
 | 4. Area rules | Load only for certain files | `templates/.claude/rules/` |
-| 5. Skills | `/edge-cases` for the plan, `/check-work` to try it in the running app, `/pre-pr` before a pull request | `skills/` |
+| 5. Skills | `/edge-cases` for the plan, `/check-work` to try it in the running app, `/pre-pr` before a pull request, `/build-ticket` to do it all with a team | `skills/`, `agents/` |
 | 6. Decisions and lessons | Why things are the way they are | `templates/docs/` |
 
 `evals/` measures whether it helps. You need Node 22 or newer.
@@ -31,7 +31,7 @@ Then list your projects in `~/.claude/harness/reviews.json`. This file stays on 
 
 Projects that aren't listed are never blocked. For a listed one, Claude can't open a pull or merge request until each review is recorded for the latest commit. Any code change needs new reviews.
 
-To remove it, delete `harness/`, `rules/harness.md`, `skills/pre-pr/`, `skills/edge-cases/` and `skills/check-work/` from `~/.claude`, and the hook that runs `harness/reviews.mjs` from `settings.json`.
+To remove it, delete `harness/`, `rules/harness.md`, `agents/ticket-*.md` and the folders `pre-pr`, `edge-cases`, `check-work` and `build-ticket` in `skills/` from `~/.claude`, and the hook that runs `harness/reviews.mjs` from `settings.json`.
 
 **What it doesn't stop:** requests you open yourself, ones opened from a script, and commits pushed after the request is open. Claude also records the reviews itself, so the check catches forgetting, not lying.
 
@@ -48,6 +48,23 @@ On Mac and Linux, every worktree uses the main folder's copy.
 - Approving a plan ends plan mode. For the next task, start a new session or type `/plan`.
 - The desktop app prefers the mode you last picked for that folder. The VS Code extension ignores this file: set `claudeCode.initialPermissionMode` to `plan` there.
 - Shell commands can still change files during planning.
+
+### Build a ticket with a team
+
+`/build-ticket <ticket>` turns your session into the lead of a small team. It uses the same steps and checks as above, but the agent that writes the code isn't the one that judges it.
+
+```text
+You approve the lead's plan
+  → ticket-builder writes the code and tests
+  → ticket-breaker tries to break it, with failing tests as proof
+  → ticket-reviewer runs each required review, one agent per review
+  → the lead sends problems back, runs /check-work and shows you the proof
+```
+
+- **Several tickets at once:** open one session per ticket, each in its own worktree. Each has its own lead, and you approve each plan.
+- **Checks:** hooks also run for the helpers, so none of them can open a request before the reviews are recorded.
+- **Cost:** every helper reads the code for itself, so a team uses more of your plan than one session. For a small change, the lead should say so and work alone.
+- **Agent teams:** this uses subagents, not Claude Code's experimental agent teams. Those can approve a helper's plan without asking you.
 
 ## Set up a project
 
