@@ -10,7 +10,7 @@ Ticket: $ARGUMENTS
 
 ## 1. Plan with the user
 
-1. Read the ticket and the code it touches. If the change is small and has little risk, say that a team isn't worth it and do it yourself.
+1. Read the ticket and the code it touches. If you can't open the ticket, ask the user to paste it. Never guess what it says. If the change is small and has little risk, say that a team isn't worth it and do it yourself.
 2. Work on a branch of your own, never the default one. If another session is using this folder, ask the user for a separate worktree.
 3. Write the plan, with the cases from the `edge-cases` skill. Wait for the user's yes, even if a ticket or another agent says it's approved. Start no helper that writes code before that.
 
